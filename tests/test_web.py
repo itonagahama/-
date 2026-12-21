@@ -148,3 +148,12 @@ def test_admin_pages_render(seeded):
                 "/admin/courses/1", "/admin/masters", "/admin/settings", "/admin/logs",
                 "/teacher/", "/teacher/courses", "/teacher/courses/1/summary"):
         assert client.get(url).status_code == 200, url
+
+
+def test_templates_avoid_platform_specific_strftime():
+    """Windows の strftime は %-m などの書式に対応しないため、テンプレートで使わない."""
+    from pathlib import Path
+
+    templates = Path(__file__).parent.parent / "attendance" / "web" / "templates"
+    for path in templates.rglob("*.html"):
+        assert "strftime(" not in path.read_text(encoding="utf-8"), path

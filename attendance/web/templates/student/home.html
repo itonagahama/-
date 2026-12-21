@@ -7,7 +7,7 @@
 <p class="greeting">{{ current_user().name }} さん（{{ current_user().student_id }}）</p>
 
 <section>
-  <h2>今日の授業 <small>{{ today.strftime('%-m月%-d日') }}（{{ weekdays[today.weekday()] }}）</small></h2>
+  <h2>今日の授業 <small>{{ today.month }}月{{ today.day }}日（{{ weekdays[today.weekday()] }}）</small></h2>
   {% for s in timetable.today %}
     <a class="list-item" href="{{ url_for('student.history', course_id=s.course_id) }}">
       <span class="time">{{ hm(s.start_time) }}{% if s.second_half_start_time %} / {{ hm(s.second_half_start_time) }}{% endif %}–{{ hm(s.end_time) }}</span>
@@ -24,7 +24,7 @@
   <table class="compact">
     {% for day, sessions in timetable.week.items() %}
       <tr class="{{ 'today' if day == today }}">
-        <th>{{ weekdays[day.weekday()] }}<br><small>{{ day.strftime('%-m/%-d') }}</small></th>
+        <th>{{ weekdays[day.weekday()] }}<br><small>{{ day.month }}/{{ day.day }}</small></th>
         <td>
           {% for s in sessions %}
             <a href="{{ url_for('student.history', course_id=s.course_id) }}">{{ hm(s.start_time) }} {{ s.course_name }}</a><br>

@@ -4,7 +4,7 @@
 {% block heading %}ホーム{% endblock %}
 {% set weekdays = ['月', '火', '水', '木', '金', '土', '日'] %}
 {% block content %}
-<h2>今日の担当授業 <small>{{ today.strftime('%Y年%-m月%-d日') }}（{{ weekdays[today.weekday()] }}）</small></h2>
+<h2>今日の担当授業 <small>{{ today.year }}年{{ today.month }}月{{ today.day }}日（{{ weekdays[today.weekday()] }}）</small></h2>
 <div class="session-cards">
 {% for item in sessions %}
   {% set s = item.session %}
