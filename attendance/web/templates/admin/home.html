@@ -1,0 +1,17 @@
+{% extends "staff_layout.html" %}
+{% block title %}管理メニュー{% endblock %}
+{% block heading %}管理メニュー{% endblock %}
+{% block content %}
+<div class="session-cards">
+  <a class="card menu" href="{{ url_for('admin.students') }}"><h3>学生・学生証</h3><p>登録学生 {{ student_count }} 名。学生証の登録・再発行・無効化、履修登録</p></a>
+  <a class="card menu" href="{{ url_for('admin.users') }}"><h3>利用者</h3><p>教師・管理者の利用者ID発行、無効化、パスワード再設定</p></a>
+  <a class="card menu" href="{{ url_for('admin.courses') }}"><h3>講義・時間割</h3><p>講義 {{ course_count }} 件。授業回（通常／2限連続）の登録</p></a>
+  <a class="card menu" href="{{ url_for('admin.masters') }}"><h3>学科・クラス・教室</h3><p>マスタ情報の管理</p></a>
+  <a class="card menu" href="{{ url_for('admin.settings') }}"><h3>システム設定</h3><p>遅刻判定時間・換算回数・写真保存期間</p></a>
+  <a class="card menu" href="{{ url_for('admin.logs') }}"><h3>操作ログ</h3><p>ログイン・修正・写真閲覧などの記録</p></a>
+</div>
+<div class="card">
+  <h2>最近の操作</h2>
+  {% include "admin/_log_table.html" %}
+</div>
+{% endblock %}

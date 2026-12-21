@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}教室PC 端末登録{% endblock %}
+{% block body_class %}centered login{% endblock %}
+{% block body %}
+<div class="login-box wide">
+  <h1>教室PC 受付端末</h1>
+  <p class="subtitle">管理者から配布された端末キーを入力してください</p>
+  <form method="post" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+    <label>端末キー<input type="password" name="terminal_key" required autocomplete="off"></label>
+    <button class="primary block">受付画面を開く</button>
+  </form>
+</div>
+{% endblock %}

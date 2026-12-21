@@ -1,0 +1,63 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}学生詳細{% endblock %}
+{% block heading %}学生詳細{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.students') }}">‹ 学生一覧へ戻る</a></p>
+<div class="grid-2">
+  <div class="card">
+    <h2>{{ student.name }}（{{ student.student_id }}）</h2>
+    <p>{{ student.department_name }} {{ student.grade }}年{{ student.class_name }}（{{ student.school_year }}年度）</p>
+    <form method="post" action="{{ url_for('admin.change_class', student_id=student.student_id) }}" class="inline-form">
+      {{ csrf() }}
+      <label>所属クラスの変更（年度更新）<select name="class_id">{% for c in classes %}<option value="{{ c.class_id }}" {{ 'selected' if c.class_id == student.class_id }}>{{ c.school_year }}年度 {{ c.department_name }} {{ c.grade }}年{{ c.class_name }}</option>{% endfor %}</select></label>
+      <button>変更</button>
+    </form>
+  </div>
+  <div class="card">
+    <h2>学生証</h2>
+    <form method="post" action="{{ url_for('admin.add_card', student_id=student.student_id) }}" class="inline-form">
+      {{ csrf() }}
+      <label>カード固有ID（IDm）<input name="card_uid" required placeholder="例: 0123456789ABCDEF"></label>
+      <button class="primary">登録・再発行</button>
+    </form>
+    <p class="note">有効なカードがある状態で登録すると、旧カードを無効化して新カードを紐付けます（過去の出欠情報は保持）。</p>
+    <table>
+      <thead><tr><th>カード固有ID</th><th>状態</th><th>登録日時</th><th>無効化日時</th><th></th></tr></thead>
+      <tbody>
+      {% for c in cards %}
+        <tr>
+          <td><code>{{ c.card_uid }}</code></td><td>{{ '有効' if c.status == 'active' else '無効' }}</td>
+          <td>{{ c.registered_at }}</td><td>{{ c.invalidated_at or '' }}</td>
+          <td>{% if c.status == 'active' %}
+            <form method="post" action="{{ url_for('admin.invalidate_card', card_id=c.card_id) }}" onsubmit="return confirm('このカードを無効化しますか？')">
+              {{ csrf() }}<input type="hidden" name="student_id" value="{{ student.student_id }}"><button class="small danger">無効化</button>
+            </form>{% endif %}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="muted">学生証が登録されていません</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="card">
+  <h2>履修</h2>
+  <form method="post" action="{{ url_for('admin.enroll', student_id=student.student_id) }}" class="inline-form">
+    {{ csrf() }}
+    <label>講義<select name="course_id">{% for c in all_courses %}<option value="{{ c.course_id }}">{{ c.name }}（{{ c.year }}年度 {{ c.term }}）</option>{% endfor %}</select></label>
+    <button>履修登録</button>
+  </form>
+  <table>
+    <thead><tr><th>講義</th><th>担当</th><th>年度・学期</th><th></th></tr></thead>
+    <tbody>
+    {% for c in courses %}
+      <tr><td>{{ c.name }}</td><td>{{ c.teacher_name }}</td><td>{{ c.year }}年度 {{ c.term }}</td>
+        <td><form method="post" action="{{ url_for('admin.unenroll', student_id=student.student_id, course_id=c.course_id) }}">{{ csrf() }}<button class="small">解除</button></form></td></tr>
+    {% else %}
+      <tr><td colspan="4" class="muted">履修している講義はありません</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

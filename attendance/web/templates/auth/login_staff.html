@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}ログイン{% endblock %}
+{% block body_class %}centered login{% endblock %}
+{% block body %}
+<div class="login-box wide">
+  <h1>出席管理システム</h1>
+  <p class="subtitle">教職員ログイン（T1）</p>
+  <form method="post" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="kind" value="staff">
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if error %}<div class="flash flash-error" role="alert">{{ error.message }}<br><small>{{ error.guidance }}</small></div>{% endif %}
+    <label>利用者ID<input name="login_id" value="{{ login_id }}" autocomplete="username" required></label>
+    <label>パスワード<input type="password" name="password" autocomplete="current-password" required></label>
+    <button type="submit" class="primary block">ログイン</button>
+  </form>
+  <p class="note"><a href="{{ url_for('auth.login', kind='student') }}">学生の方はこちら</a> ／ <a href="{{ url_for('classroom.login') }}">教室PCの受付画面</a></p>
+</div>
+{% endblock %}

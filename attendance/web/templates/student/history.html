@@ -1,0 +1,31 @@
+{% extends "mobile_layout.html" %}
+{% from "_macros.html" import badge, hm %}
+{% block title %}出席履歴{% endblock %}
+{% block back %}<a href="{{ url_for('student.home') }}" class="back">‹ 戻る</a>{% endblock %}
+{% block heading %}出席履歴{% endblock %}
+{% block content %}
+<h2>{{ course.name }}</h2>
+<div class="summary-tiles">
+  <div class="tile highlight"><div class="label">累積欠課時数</div><div class="value">{{ summary.total_absence_hours }}</div></div>
+  <div class="tile"><div class="label">欠席</div><div class="value">{{ summary.absent }}</div></div>
+  <div class="tile"><div class="label">遅刻</div><div class="value">{{ summary.late }}</div></div>
+  <div class="tile"><div class="label">早退</div><div class="value">{{ summary.early_leave }}</div></div>
+</div>
+<p class="note">遅刻・早退は {{ summary.conversion_count }} 回で欠課1時数に換算します（次の換算まであと {{ summary.conversion_count - summary.carry_over }} 回）。公欠は欠課に含みません。</p>
+
+<table class="history">
+  <thead><tr><th>日付</th><th>回</th><th>時限</th><th>出欠</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.held_date[5:].replace('-', '/') }}</td>
+      <td>第{{ r.session_no }}回</td>
+      <td>{{ hm(r.start_time) }}{% if r.second_half_start_time %}<br>{{ hm(r.second_half_start_time) }}{% endif %}</td>
+      <td>{{ badge(r.first_half_status) }}{% if r.second_half_status %}<br>{{ badge(r.second_half_status) }}{% endif %}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">出欠記録はまだありません</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

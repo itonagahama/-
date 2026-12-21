@@ -1,0 +1,31 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}講義・時間割{% endblock %}
+{% block heading %}講義・時間割{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>講義の登録</h2>
+  <form method="post" class="inline-form">
+    {{ csrf() }}
+    <label>講義名<input name="name" required maxlength="200"></label>
+    <label>担当教員<select name="teacher_id">{% for t in teachers %}<option value="{{ t.teacher_id }}">{{ t.name }}</option>{% endfor %}</select></label>
+    <label>開講年度<input type="number" name="year" required min="2000" max="2100"></label>
+    <label>学期<select name="term"><option>前期</option><option>後期</option><option>通年</option></select></label>
+    <button class="primary">登録</button>
+  </form>
+</div>
+<div class="card">
+  <h2>講義一覧</h2>
+  <table>
+    <thead><tr><th>講義名</th><th>担当</th><th>年度</th><th>学期</th><th></th></tr></thead>
+    <tbody>
+    {% for c in courses %}
+      <tr><td>{{ c.name }}</td><td>{{ c.teacher_name }}</td><td>{{ c.year }}</td><td>{{ c.term }}</td>
+        <td><a href="{{ url_for('admin.course_detail', course_id=c.course_id) }}">時間割・履修者 ›</a></td></tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">講義が登録されていません</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import badge, hm, csrf %}
+{% block title %}出欠一覧{% endblock %}
+{% block heading %}出欠一覧{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('teacher.courses', course_id=session.course_id) }}">‹ 授業管理へ戻る</a></p>
+<div class="card">
+  <div class="card-head">
+    <div>
+      <h2>{{ session.course_name }} 第{{ session.session_no }}回</h2>
+      <p class="muted">{{ session.held_date }} {{ hm(session.start_time) }}{% if session.second_half_start_time %} / {{ hm(session.second_half_start_time) }}{% endif %}–{{ hm(session.end_time) }}／{{ session.room_name }}</p>
+    </div>
+    <div class="actions">
+      <span class="badge state-{{ session.status }}">{{ {'scheduled': '受付前', 'open': '受付中', 'closed': '確定済'}[session.status] }}</span>
+      {% if session.status == 'scheduled' %}
+        <form method="post" action="{{ url_for('teacher.open_session', session_id=session.session_id) }}">{{ csrf() }}<button class="primary">出席受付を開始</button></form>
+      {% elif session.status == 'open' %}
+        <form method="post" action="{{ url_for('teacher.close_session', session_id=session.session_id) }}"
+              onsubmit="return confirm('出欠を確定します。未判定の時限は欠席になります。よろしいですか？')">{{ csrf() }}<button class="danger">出欠を確定</button></form>
+      {% endif %}
+    </div>
+  </div>
+  <div class="counts inline">
+    <div class="count status-present"><span>出席</span><strong>{{ counts.present }}</strong></div>
+    <div class="count status-late"><span>遅刻</span><strong>{{ counts.late }}</strong></div>
+    <div class="count status-absent"><span>欠席</span><strong>{{ counts.absent }}</strong></div>
+    <div class="count status-early_leave"><span>早退</span><strong>{{ counts.early_leave }}</strong></div>
+    <div class="count status-excused"><span>公欠</span><strong>{{ counts.excused }}</strong></div>
+    <div class="count status-pending"><span>未判定</span><strong>{{ counts.pending }}</strong></div>
+  </div>
+  <table>
+    <thead><tr><th>学籍番号</th><th>氏名</th><th>{{ '1限目' if session.second_half_start_time else '出欠' }}</th>{% if session.second_half_start_time %}<th>2限目</th>{% endif %}<th>打刻時刻</th><th>登録方法</th><th>写真</th><th></th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.student_id }}</td>
+        <td>{{ r.student_name }}</td>
+        <td>{{ badge(r.first_half_status) }}</td>
+        {% if session.second_half_start_time %}<td>{{ badge(r.second_half_status) }}</td>{% endif %}
+        <td>{{ r.checked_at[11:] if r.checked_at else '-' }}</td>
+        <td>{{ {'card': 'カード', 'manual': '手動', 'system': 'システム'}[r.input_method] }}</td>
+        <td>{% if r.photo_id and not r.photo_deleted_at %}あり{% elif r.photo_deleted_at %}<span class="muted">削除済</span>{% else %}<span class="muted">なし</span>{% endif %}</td>
+        <td><a href="{{ url_for('teacher.detail', session_id=session.session_id, student_id=r.student_id) }}">詳細・修正 ›</a></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="muted">{{ '受付を開始すると履修者の一覧が表示されます' if session.status == 'scheduled' else '履修者がいません' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

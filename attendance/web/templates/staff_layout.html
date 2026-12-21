@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import flashes, csrf %}
+{% block body_class %}staff{% endblock %}
+{% block body %}
+{% set user = current_user() %}
+<aside class="sidebar">
+  <div class="brand">出席管理システム</div>
+  <nav>
+    {% if user.role in ('teacher', 'admin') %}
+      <a href="{{ url_for('teacher.home') }}" class="{{ 'active' if request.endpoint == 'teacher.home' }}">ホーム</a>
+      <a href="{{ url_for('teacher.courses') }}" class="{{ 'active' if request.endpoint in ('teacher.courses', 'teacher.roster', 'teacher.detail', 'teacher.summary') }}">授業管理</a>
+    {% endif %}
+    {% if user.role == 'admin' %}
+      <div class="nav-section">管理者</div>
+      <a href="{{ url_for('admin.home') }}" class="{{ 'active' if request.endpoint == 'admin.home' }}">管理メニュー</a>
+      <a href="{{ url_for('admin.students') }}" class="{{ 'active' if request.endpoint in ('admin.students', 'admin.student_detail') }}">学生・学生証</a>
+      <a href="{{ url_for('admin.users') }}" class="{{ 'active' if request.endpoint == 'admin.users' }}">利用者</a>
+      <a href="{{ url_for('admin.courses') }}" class="{{ 'active' if request.endpoint in ('admin.courses', 'admin.course_detail') }}">講義・時間割</a>
+      <a href="{{ url_for('admin.masters') }}" class="{{ 'active' if request.endpoint == 'admin.masters' }}">学科・クラス・教室</a>
+      <a href="{{ url_for('admin.settings') }}" class="{{ 'active' if request.endpoint == 'admin.settings' }}">システム設定</a>
+      <a href="{{ url_for('admin.logs') }}" class="{{ 'active' if request.endpoint == 'admin.logs' }}">操作ログ</a>
+    {% endif %}
+  </nav>
+  <form method="post" action="{{ url_for('auth.logout') }}" class="logout">{{ csrf() }}<button type="submit" class="link">ログアウト</button></form>
+</aside>
+<div class="main">
+  <header class="topbar">
+    <h1>{% block heading %}{% endblock %}</h1>
+    <div class="who">{{ user.name }}（{{ {'teacher': '教師', 'admin': '管理者'}[user.role] }}）</div>
+  </header>
+  <main class="content">
+    {{ flashes() }}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

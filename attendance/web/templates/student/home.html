@@ -1,0 +1,50 @@
+{% extends "mobile_layout.html" %}
+{% from "_macros.html" import hm %}
+{% block title %}授業選択{% endblock %}
+{% block heading %}授業選択{% endblock %}
+{% set weekdays = ['月', '火', '水', '木', '金', '土', '日'] %}
+{% block content %}
+<p class="greeting">{{ current_user().name }} さん（{{ current_user().student_id }}）</p>
+
+<section>
+  <h2>今日の授業 <small>{{ today.strftime('%-m月%-d日') }}（{{ weekdays[today.weekday()] }}）</small></h2>
+  {% for s in timetable.today %}
+    <a class="list-item" href="{{ url_for('student.history', course_id=s.course_id) }}">
+      <span class="time">{{ hm(s.start_time) }}{% if s.second_half_start_time %} / {{ hm(s.second_half_start_time) }}{% endif %}–{{ hm(s.end_time) }}</span>
+      <span class="name">{{ s.course_name }}</span>
+      <span class="sub">{{ s.room_name }}{% if s.second_half_start_time %}・2限連続{% endif %}</span>
+    </a>
+  {% else %}
+    <p class="muted">今日の授業はありません</p>
+  {% endfor %}
+</section>
+
+<section>
+  <h2>週間時間割</h2>
+  <table class="compact">
+    {% for day, sessions in timetable.week.items() %}
+      <tr class="{{ 'today' if day == today }}">
+        <th>{{ weekdays[day.weekday()] }}<br><small>{{ day.strftime('%-m/%-d') }}</small></th>
+        <td>
+          {% for s in sessions %}
+            <a href="{{ url_for('student.history', course_id=s.course_id) }}">{{ hm(s.start_time) }} {{ s.course_name }}</a><br>
+          {% else %}<span class="muted">-</span>{% endfor %}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+</section>
+
+<section>
+  <h2>履修科目と累積欠課時数</h2>
+  {% for item in courses %}
+    <a class="list-item" href="{{ url_for('student.history', course_id=item.course.course_id) }}">
+      <span class="name">{{ item.course.name }}</span>
+      <span class="sub">{{ item.course.teacher_name }}・{{ item.course.term }}</span>
+      <span class="metric">欠課 <strong>{{ item.summary.total_absence_hours }}</strong> 時数</span>
+    </a>
+  {% else %}
+    <p class="muted">履修科目がありません</p>
+  {% endfor %}
+</section>
+{% endblock %}

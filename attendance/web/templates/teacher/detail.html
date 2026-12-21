@@ -1,0 +1,80 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import badge, hm, csrf %}
+{% block title %}出欠詳細・修正{% endblock %}
+{% block heading %}出欠詳細・修正{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('teacher.roster', session_id=session.session_id) }}">‹ 出欠一覧へ戻る</a></p>
+<div class="grid-2">
+  <div class="card">
+    <h2>学生情報・出欠状況</h2>
+    <dl class="props">
+      <dt>学籍番号</dt><dd>{{ student.student_id }}</dd>
+      <dt>氏名</dt><dd>{{ student.name }}</dd>
+      <dt>所属</dt><dd>{{ student.department_name }} {{ student.grade }}年{{ student.class_name }}</dd>
+      <dt>授業</dt><dd>{{ session.course_name }} 第{{ session.session_no }}回</dd>
+      <dt>開催日時</dt><dd>{{ session.held_date }} {{ hm(session.start_time) }}{% if session.second_half_start_time %} / {{ hm(session.second_half_start_time) }}{% endif %}–{{ hm(session.end_time) }}</dd>
+      <dt>{{ '1限目' if session.second_half_start_time else '出欠状況' }}</dt><dd>{{ badge(attendance.first_half_status) }}</dd>
+      {% if session.second_half_start_time %}<dt>2限目</dt><dd>{{ badge(attendance.second_half_status) }}</dd>{% endif %}
+      <dt>打刻時刻</dt><dd>{{ attendance.checked_at or '未打刻' }}</dd>
+    </dl>
+    <h3>本人確認写真（ICカード読み取り時撮影）</h3>
+    {% if photo and not photo.deleted_at %}
+      <img class="face-photo" src="{{ url_for('teacher.photo', photo_id=photo.photo_id) }}" alt="打刻時の顔写真" oncontextmenu="return false" draggable="false">
+      <p class="muted small">撮影日時: {{ photo.taken_at }}／保存期限: {{ photo.expires_at }}</p>
+    {% elif photo %}
+      <p class="muted">保存期限を過ぎたため削除されました（{{ photo.deleted_at }}）</p>
+    {% else %}
+      <p class="muted">写真はありません</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>出欠状況の修正</h2>
+    {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+    <form method="post">
+      {{ csrf() }}
+      {% if session.second_half_start_time %}
+        <label>修正対象の時限
+          <select name="target_half">
+            <option value="1" {{ 'selected' if form.target_half == '1' }}>1限目</option>
+            <option value="2" {{ 'selected' if form.target_half == '2' }}>2限目</option>
+          </select>
+        </label>
+      {% else %}
+        <input type="hidden" name="target_half" value="1">
+      {% endif %}
+      <label>修正後の出欠区分
+        <select name="after_status" required>
+          <option value="">選択してください</option>
+          {% for s in statuses %}<option value="{{ s.value }}" {{ 'selected' if form.after_status == s.value }}>{{ s.label }}</option>{% endfor %}
+        </select>
+      </label>
+      <label>修正理由・備考（必須）
+        <textarea name="reason" rows="4" maxlength="500" required placeholder="例: 学生証を忘れたため教師が出席を確認">{{ form.reason }}</textarea>
+      </label>
+      <div class="actions">
+        <button type="submit" class="primary">修正内容を確定</button>
+        <a class="button" href="{{ url_for('teacher.roster', session_id=session.session_id) }}">戻る</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <h2>修正履歴</h2>
+  <table>
+    <thead><tr><th>修正日時</th><th>修正者</th><th>対象</th><th>修正前</th><th>修正後</th><th>修正理由・備考</th></tr></thead>
+    <tbody>
+    {% for c in corrections %}
+      <tr>
+        <td>{{ c.corrected_at }}</td><td>{{ c.corrected_by_name }}</td>
+        <td>{{ ('1限目' if c.target_half == 1 else '2限目') if session.second_half_start_time else '-' }}</td>
+        <td>{{ badge(c.before_status) }}</td><td>{{ badge(c.after_status) }}</td><td>{{ c.reason }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">修正履歴はありません</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}システム設定{% endblock %}
+{% block heading %}システム設定{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>判定ルール・運用設定</h2>
+  <form method="post" action="{{ url_for('admin.update_settings') }}">
+    {{ csrf() }}
+    <table>
+      <thead><tr><th>設定</th><th>値</th><th>範囲</th><th>最終更新</th></tr></thead>
+      <tbody>
+      {% for s in settings %}
+        {% set d = definitions[s.setting_key] %}
+        <tr>
+          <td>{{ s.description }}<br><code class="small">{{ s.setting_key }}</code></td>
+          <td><input type="number" name="{{ s.setting_key }}" value="{{ s.setting_value }}" min="{{ d.minimum }}" max="{{ d.maximum }}" required></td>
+          <td>{{ d.minimum }}〜{{ d.maximum }}</td>
+          <td>{{ s.updated_at }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <button class="primary">保存</button>
+  </form>
+  <p class="note">設定の変更は操作ログ（rule_change）に記録されます。</p>
+</div>
+<div class="card">
+  <h2>顔写真の削除</h2>
+  <p>保存期限を過ぎた顔写真を削除します。通常は定期処理（<code>flask --app attendance purge-photos</code>）で実行します。</p>
+  <form method="post" action="{{ url_for('admin.purge_photos') }}">{{ csrf() }}<button>今すぐ実行</button></form>
+</div>
+{% endblock %}
