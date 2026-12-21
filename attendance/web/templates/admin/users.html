@@ -1,0 +1,38 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}利用者{% endblock %}
+{% block heading %}利用者{% endblock %}
+{% macro user_table(users) %}
+<table>
+  <thead><tr><th>利用者ID</th><th>氏名</th><th>状態</th><th>有効／無効</th><th>パスワード再設定</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr>
+      <td>{{ u.login_id }}</td><td>{{ u.name }}</td><td>{{ '有効' if u.is_active else '無効' }}</td>
+      <td><form method="post" action="{{ url_for('admin.set_active', user_id=u.user_id) }}">{{ csrf() }}
+        <input type="hidden" name="active" value="{{ '0' if u.is_active else '1' }}"><button class="small">{{ '無効にする' if u.is_active else '有効にする' }}</button></form></td>
+      <td><form method="post" action="{{ url_for('admin.reset_password', user_id=u.user_id) }}" class="inline-form">{{ csrf() }}
+        <input type="password" name="password" minlength="8" required placeholder="新しいパスワード"><button class="small">再設定</button></form></td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5" class="muted">登録されていません</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endmacro %}
+{% block content %}
+<div class="card">
+  <h2>利用者IDの発行（教師・管理者）</h2>
+  <form method="post" class="inline-form">
+    {{ csrf() }}
+    <label>利用者ID<input name="login_id" required></label>
+    <label>氏名<input name="name" required></label>
+    <label>ロール<select name="role"><option value="teacher">教師</option><option value="admin">管理者</option></select></label>
+    <label>初期パスワード<input type="password" name="password" required minlength="8"></label>
+    <button class="primary">発行</button>
+  </form>
+</div>
+<div class="card"><h2>教師</h2>{{ user_table(teachers) }}</div>
+<div class="card"><h2>管理者</h2>{{ user_table(admins) }}</div>
+<div class="card"><h2>学生（卒業時の無効化）</h2>{{ user_table(students) }}</div>
+{% endblock %}

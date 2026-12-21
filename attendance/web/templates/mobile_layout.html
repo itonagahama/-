@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "_macros.html" import flashes, csrf %}
+{% block body_class %}mobile{% endblock %}
+{% block body %}
+<header class="mobile-header">
+  {% block back %}{% endblock %}
+  <span class="title">{% block heading %}{% endblock %}</span>
+  <form method="post" action="{{ url_for('auth.logout') }}">{{ csrf() }}<button type="submit" class="link">ログアウト</button></form>
+</header>
+<main class="mobile-content">
+  {{ flashes() }}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

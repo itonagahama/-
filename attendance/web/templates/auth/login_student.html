@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}学生ログイン{% endblock %}
+{% block body_class %}mobile login{% endblock %}
+{% block body %}
+<div class="login-box">
+  <div class="logo">📅</div>
+  <h1>出席管理システム</h1>
+  <p class="subtitle">学生ログイン（S1）</p>
+  <form method="post" class="card">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="kind" value="student">
+    <input type="hidden" name="next" value="{{ next }}">
+    {% if error %}<div class="flash flash-error" role="alert">{{ error.message }}<br><small>{{ error.guidance }}</small></div>{% endif %}
+    <label>学籍番号<input name="login_id" value="{{ login_id }}" autocomplete="username" inputmode="numeric" required placeholder="学籍番号を入力してください"></label>
+    <label>パスワード<input type="password" name="password" autocomplete="current-password" required placeholder="パスワードを入力してください"></label>
+    <button type="submit" class="primary block">ログイン</button>
+  </form>
+  <p class="note">パスワードを忘れた場合は担当教員にお問い合わせください</p>
+  <p class="note"><a href="{{ url_for('auth.login', kind='staff') }}">教職員の方はこちら</a></p>
+</div>
+{% endblock %}

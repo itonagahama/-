@@ -1,0 +1,10 @@
+<table>
+  <thead><tr><th>日時</th><th>利用者</th><th>操作種別</th><th>詳細</th></tr></thead>
+  <tbody>
+  {% for l in logs %}
+    <tr><td>{{ l.operated_at }}</td><td>{{ l.user_name or 'システム' }}</td><td><code>{{ l.operation_type }}</code></td><td>{{ l.detail or '' }}</td></tr>
+  {% else %}
+    <tr><td colspan="4" class="muted">記録はありません</td></tr>
+  {% endfor %}
+  </tbody>
+</table>

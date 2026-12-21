@@ -1,0 +1,37 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import csrf, hm %}
+{% block title %}講義詳細{% endblock %}
+{% block heading %}講義詳細{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.courses') }}">‹ 講義一覧へ戻る</a></p>
+<div class="card">
+  <h2>{{ course.name }}（{{ course.year }}年度 {{ course.term }}／{{ course.teacher_name }}）</h2>
+  <h3>授業回の登録</h3>
+  <form method="post" action="{{ url_for('admin.add_session', course_id=course.course_id) }}" class="inline-form">
+    {{ csrf() }}
+    <label>開催日<input type="date" name="held_date" required></label>
+    <label>開始時刻<input type="time" name="start_time" required></label>
+    <label>後半開始時刻（2限連続のみ）<input type="time" name="second_half_start_time"></label>
+    <label>終了時刻<input type="time" name="end_time" required></label>
+    <label>教室<select name="room_id">{% for r in rooms %}<option value="{{ r.room_id }}">{{ r.name }}</option>{% endfor %}</select></label>
+    <button class="primary">登録</button>
+  </form>
+  <table>
+    <thead><tr><th>回</th><th>開催日</th><th>時限</th><th>教室</th><th>受付状態</th></tr></thead>
+    <tbody>
+    {% for s in sessions %}
+      <tr><td>第{{ s.session_no }}回</td><td>{{ s.held_date }}</td>
+        <td>{{ hm(s.start_time) }}{% if s.second_half_start_time %} / {{ hm(s.second_half_start_time) }}{% endif %}–{{ hm(s.end_time) }}</td>
+        <td>{{ s.room_name }}</td><td>{{ s.status }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="muted">授業回が登録されていません</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="card">
+  <h2>履修者（{{ students|length }}名）</h2>
+  <p class="note">履修登録は「学生・学生証」の学生詳細画面から行います。</p>
+  <ul class="plain">{% for s in students %}<li>{{ s.student_id }} {{ s.name }}</li>{% endfor %}</ul>
+</div>
+{% endblock %}

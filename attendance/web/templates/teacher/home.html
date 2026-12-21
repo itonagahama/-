@@ -1,0 +1,38 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import hm %}
+{% block title %}ホーム{% endblock %}
+{% block heading %}ホーム{% endblock %}
+{% set weekdays = ['月', '火', '水', '木', '金', '土', '日'] %}
+{% block content %}
+<h2>今日の担当授業 <small>{{ today.year }}年{{ today.month }}月{{ today.day }}日（{{ weekdays[today.weekday()] }}）</small></h2>
+<div class="session-cards">
+{% for item in sessions %}
+  {% set s = item.session %}
+  <div class="card session-card">
+    <div class="session-head">
+      <span class="time">{{ hm(s.start_time) }}–{{ hm(s.end_time) }}</span>
+      <span class="badge state-{{ s.status }}">{{ {'scheduled': '受付前', 'open': '受付中', 'closed': '確定済'}[s.status] }}</span>
+    </div>
+    <h3>{{ s.course_name }}{% if s.second_half_start_time %} <small>（2限連続）</small>{% endif %}</h3>
+    <p class="muted">教室: {{ s.room_name }}／第{{ s.session_no }}回</p>
+    <div class="counts">
+      <div class="count status-present"><span>出席</span><strong>{{ item.counts.present }}</strong></div>
+      <div class="count status-late"><span>遅刻</span><strong>{{ item.counts.late }}</strong></div>
+      <div class="count status-absent"><span>欠席</span><strong>{{ item.counts.absent }}</strong></div>
+    </div>
+    <p class="muted small">履修者数: {{ item.enrolled }}人{% if s.second_half_start_time %}（人数は時限ごとの延べ数）{% endif %}</p>
+    <div class="actions">
+      {% if s.status == 'scheduled' %}
+        <form method="post" action="{{ url_for('teacher.open_session', session_id=s.session_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="primary">出席受付を開始</button>
+        </form>
+      {% endif %}
+      <a class="button" href="{{ url_for('teacher.roster', session_id=s.session_id) }}">出欠一覧へ ›</a>
+    </div>
+  </div>
+{% else %}
+  <p class="muted">本日の担当授業はありません。<a href="{{ url_for('teacher.courses') }}">授業管理</a>から他の日の授業を確認できます。</p>
+{% endfor %}
+</div>
+{% endblock %}

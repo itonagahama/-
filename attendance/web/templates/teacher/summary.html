@@ -1,0 +1,30 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}出欠集計{% endblock %}
+{% block heading %}出欠集計{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('teacher.courses', course_id=course.course_id) }}">‹ 授業管理へ戻る</a></p>
+<div class="card">
+  <div class="card-head">
+    <h2>{{ course.name }}（{{ course.year }}年度 {{ course.term }}）</h2>
+    <form method="post" action="{{ url_for('teacher.summary_csv', course_id=course.course_id) }}">{{ csrf() }}<button>CSV出力</button></form>
+  </div>
+  <p class="note">累積欠課時数 ＝ 欠席時数 ＋ floor((遅刻回数＋早退回数) ÷ {{ conversion_count }})。公欠・未判定は集計対象外です。</p>
+  <table>
+    <thead><tr><th>学籍番号</th><th>氏名</th><th>出席</th><th>遅刻</th><th>早退</th><th>欠席</th><th>公欠</th><th>換算欠課</th><th>累積欠課時数</th></tr></thead>
+    <tbody>
+    {% for item in students %}
+      {% set s = item.summary %}
+      <tr>
+        <td>{{ item.student.student_id }}</td><td>{{ item.student.name }}</td>
+        <td>{{ s.present }}</td><td>{{ s.late }}</td><td>{{ s.early_leave }}</td><td>{{ s.absent }}</td><td>{{ s.excused }}</td>
+        <td>{{ s.converted_hours }}{% if s.carry_over %} <small class="muted">(端数{{ s.carry_over }})</small>{% endif %}</td>
+        <td><strong>{{ s.total_absence_hours }}</strong></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="9" class="muted">履修者がいません</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

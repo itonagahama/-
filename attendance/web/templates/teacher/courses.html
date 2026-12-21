@@ -1,0 +1,49 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import hm, csrf %}
+{% block title %}授業管理{% endblock %}
+{% block heading %}授業管理{% endblock %}
+{% block content %}
+<form method="get" class="card filter">
+  <label>担当授業
+    <select name="course_id" onchange="this.form.submit()">
+      {% for c in courses %}
+        <option value="{{ c.course_id }}" {{ 'selected' if course and c.course_id == course.course_id }}>{{ c.name }}（{{ c.year }}年度 {{ c.term }}／{{ c.teacher_name }}）</option>
+      {% endfor %}
+    </select>
+  </label>
+  <noscript><button>表示</button></noscript>
+</form>
+
+{% if course %}
+<div class="card">
+  <div class="card-head">
+    <h2>{{ course.name }}</h2>
+    <a class="button" href="{{ url_for('teacher.summary', course_id=course.course_id) }}">出欠集計（T6）›</a>
+  </div>
+  <table>
+    <thead><tr><th>回</th><th>開催日</th><th>時限</th><th>教室</th><th>受付状態</th><th></th></tr></thead>
+    <tbody>
+    {% for s in sessions %}
+      <tr>
+        <td>第{{ s.session_no }}回</td>
+        <td>{{ s.held_date }}</td>
+        <td>{{ hm(s.start_time) }}{% if s.second_half_start_time %} / {{ hm(s.second_half_start_time) }}{% endif %}–{{ hm(s.end_time) }}</td>
+        <td>{{ s.room_name }}</td>
+        <td><span class="badge state-{{ s.status }}">{{ {'scheduled': '受付前', 'open': '受付中', 'closed': '確定済'}[s.status] }}</span></td>
+        <td class="actions">
+          {% if s.status == 'scheduled' %}
+            <form method="post" action="{{ url_for('teacher.open_session', session_id=s.session_id) }}">{{ csrf() }}<button class="small">受付開始</button></form>
+          {% endif %}
+          {% if s.status != 'scheduled' %}<a href="{{ url_for('teacher.roster', session_id=s.session_id) }}">出欠一覧 ›</a>{% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="muted">授業回が登録されていません</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="muted">担当授業がありません</p>
+{% endif %}
+{% endblock %}

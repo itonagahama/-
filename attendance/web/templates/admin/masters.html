@@ -1,0 +1,31 @@
+{% extends "staff_layout.html" %}
+{% from "_macros.html" import csrf %}
+{% block title %}学科・クラス・教室{% endblock %}
+{% block heading %}学科・クラス・教室{% endblock %}
+{% block content %}
+<div class="grid-3">
+  <div class="card">
+    <h2>学科</h2>
+    <form method="post" action="{{ url_for('admin.add_department') }}" class="inline-form">{{ csrf() }}<input name="name" required placeholder="学科名"><button>追加</button></form>
+    <ul class="plain">{% for d in departments %}<li>{{ d.name }}</li>{% endfor %}</ul>
+  </div>
+  <div class="card">
+    <h2>クラス</h2>
+    <form method="post" action="{{ url_for('admin.add_class') }}" class="inline-form">
+      {{ csrf() }}
+      <select name="department_id">{% for d in departments %}<option value="{{ d.department_id }}">{{ d.name }}</option>{% endfor %}</select>
+      <input type="number" name="school_year" required placeholder="年度" min="2000" max="2100">
+      <input type="number" name="grade" required placeholder="学年" min="1" max="6">
+      <input name="class_name" required placeholder="組名（例: 1組）">
+      <button>追加</button>
+    </form>
+    <ul class="plain">{% for c in classes %}<li>{{ c.school_year }}年度 {{ c.department_name }} {{ c.grade }}年{{ c.class_name }}</li>{% endfor %}</ul>
+  </div>
+  <div class="card">
+    <h2>教室</h2>
+    <form method="post" action="{{ url_for('admin.add_room') }}" class="inline-form">{{ csrf() }}<input name="name" required placeholder="教室名"><button>追加</button></form>
+    <ul class="plain">{% for r in rooms %}<li>{{ r.room_id }}: {{ r.name }}</li>{% endfor %}</ul>
+    <p class="note">教室PCの端末キーは環境変数 ATTENDANCE_CLASSROOM_TERMINALS で教室IDに対応付けます。</p>
+  </div>
+</div>
+{% endblock %}

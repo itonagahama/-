@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}出席受付{% endblock %}
+{% block body_class %}classroom{% endblock %}
+{% block body %}
+<div id="app"
+     data-session-url="{{ url_for('classroom.current_session') }}"
+     data-checkin-url="{{ url_for('classroom.checkin') }}"
+     data-csrf="{{ csrf_token() }}"
+     data-duplicate-seconds="{{ duplicate_read_seconds }}"
+     data-result-seconds="{{ result_seconds }}"
+     data-agent-url="http://127.0.0.1:8765">
+
+  <!-- C1 受付待機: 授業名・日付・開始時刻を画面上部に大きく表示 -->
+  <header class="class-header">
+    <div class="class-date" id="today">-</div>
+    <div class="class-course" id="course-name">読み込み中…</div>
+    <div class="class-time" id="course-time"></div>
+    <div class="class-clock" id="clock">--:--:--</div>
+  </header>
+
+  <main class="stage">
+    <section id="screen-wait" class="screen active" aria-live="polite">
+      <div class="wait-icon">💳</div>
+      <p class="wait-text">学生証をカードリーダーにかざしてください</p>
+      <p class="wait-sub">カメラの方を向いてください。かざすと同時に撮影します。</p>
+    </section>
+
+    <!-- C2 判定結果: 色と文字を併用して大きく表示 -->
+    <section id="screen-result" class="screen" aria-live="assertive">
+      <div class="result-status" id="result-status">出席</div>
+      <div class="result-detail" id="result-detail"></div>
+      <div class="result-periods" id="result-periods"></div>
+      <div class="result-warning" id="result-warning"></div>
+    </section>
+
+    <!-- C3 エラー: 原因と次に行う操作を表示 -->
+    <section id="screen-error" class="screen" aria-live="assertive">
+      <div class="error-mark">⚠</div>
+      <div class="error-title" id="error-title"></div>
+      <div class="error-guidance" id="error-guidance"></div>
+    </section>
+  </main>
+
+  <footer class="class-footer">
+    <span id="reader-status" class="device">カードリーダー: 確認中</span>
+    <span id="camera-status" class="device">カメラ: 確認中</span>
+    <span>{{ room.name if room else '' }}</span>
+    <form id="manual-form" autocomplete="off">
+      <input id="manual-uid" placeholder="カードID（キーボード入力用）" aria-label="カードID">
+    </form>
+    <form method="post" action="{{ url_for('classroom.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link">終了</button></form>
+  </footer>
+
+  <video id="camera" autoplay playsinline muted></video>
+  <canvas id="snapshot" width="480" height="360" hidden></canvas>
+</div>
+<script src="{{ url_for('static', filename='js/classroom.js') }}"></script>
+{% endblock %}
